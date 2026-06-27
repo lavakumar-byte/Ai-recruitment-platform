@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Applicant Dashboard — Recruit AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <span class="text-xl font-bold text-blue-600">🎯 Recruit AI</span>
+      <div class="flex items-center gap-3">
+        <span id="userName" class="text-sm text-gray-600"></span>
+        <button onclick="logout()" class="text-sm text-red-500 hover:underline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="bg-white border-b border-gray-200">
+    <div class="max-w-6xl mx-auto px-4 flex">
+      <button onclick="showTab('browse')" id="tab-browse" class="tab-btn px-5 py-3.5 text-sm font-medium border-b-2 border-blue-600 text-blue-600">🔍 Browse Drives</button>
+      <button onclick="showTab('applications')" id="tab-applications" class="tab-btn px-5 py-3.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">📋 My Applications</button>
+      <button onclick="showTab('airound')" id="tab-airound" class="tab-btn px-5 py-3.5 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700">🤖 AI Round</button>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 py-6">
+
+    <!-- BROWSE TAB -->
+    <div id="section-browse">
+      <h2 class="text-xl font-bold text-gray-800 mb-5">Open Recruitment Drives</h2>
+      <div id="browseList"></div>
+    </div>
+
+    <!-- APPLICATIONS TAB -->
+    <div id="section-applications" class="hidden">
+      <h2 class="text-xl font-bold text-gray-800 mb-5">My Applications</h2>
+      <div id="appsList"></div>
+    </div>
+
+    <!-- AI ROUND TAB -->
+    <div id="section-airound" class="hidden">
+      <h2 class="text-xl font-bold text-gray-800 mb-5">AI Interview Round</h2>
+      <div id="airoundContent">
+        <p class="text-gray-500 text-sm">Loading your applications...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apply Modal -->
+  <div id="applyModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg">
+      <div class="p-6">
+        <h3 class="text-lg font-bold text-gray-800 mb-1" id="applyDriveTitle">Apply for Role</h3>
+        <p class="text-sm text-gray-500 mb-4" id="applyDriveOrg"></p>
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-gray-700">Full Name *</label>
+              <input id="applyName" class="input-field mt-1" placeholder="Your name"/>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-gray-700">Email *</label>
+              <input id="applyEmail" class="input-field mt-1" placeholder="you@example.com"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-medium text-gray-700">Year *</label>
+              <select id="applyYear" class="input-field mt-1 bg-white">
+                <option value="">Select year</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs font-medium text-gray-700">Branch *</label>
+              <input id="applyBranch" class="input-field mt-1" placeholder="e.g. CSE"/>
+            </div>
+          </div>
+          <div>
+            <label class="text-xs font-medium text-gray-700">Resume / CV (PDF only, max 5MB) *</label>
+            <input id="applyCV" type="file" accept=".pdf" class="mt-1 block w-full text-sm text-gray-500 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700 file:text-sm file:cursor-pointer hover:file:bg-blue-100"/>
+
+</div>
+
+<div id="applyMsg" class="hidden text-sm py-2 px-3 rounded-lg"></div>
+
+<div class="flex gap-3 pt-2">
+
+<button onclick="submitApplication()" class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg hover:bg-blue-700 font-medium text-sm">Submit Application</button>
+
+<button onclick="document.getElementById('applyModal').classList.add('hidden')" class="px-4 py-2.5 bg-gray-100 rounded-lg text-sm hover:bg-gray-200">Cancel</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+  </div>
+  <!-- AI Round Test Interface -->
+  <div id="aiRoundModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-bold text-gray-800">🤖 AI Interview Round</h3>
+          <div id="timerDisplay" class="text-sm font-mono text-red-500 font-bold"></div>
+        </div>
+        <div id="aiRoundQuestions"></div>
+        <button onclick="submitAIRound()" class="w-full mt-4 bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-semibold">Submit All Answers</button>
+      </div>
+    </div>
+  </div>
+  <style>
+    .input-field { width: 100%; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; outline: none; }
+    .input-field:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    .tab-btn { transition: all 0.15s; }
+  </style>
+  <script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!token || user.role !== 'applicant') window.location.href = '/login';
+    document.getElementById('userName').textContent = user.name || 'Applicant';
+
+    let currentDriveId = null, currentAppId = null, timerInterval = null;
+
+    const API = {
+      get: (url) => fetch(url, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
+    };
+
+    function showTab(tab) {
+      ['browse','applications','airound'].forEach(t => {
+        document.getElementById('section-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('border-blue-600','text-blue-600');
+        document.getElementById('tab-' + t).classList.add('border-transparent','text-gray-500');
+      });
+      document.getElementById('section-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('border-blue-600','text-blue-600');
+      document.getElementById('tab-' + tab).classList.remove('border-transparent','text-gray-500');
+      if (tab === 'browse') loadBrowse();
+      if (tab === 'applications') loadApplications();
+      if (tab === 'airound') loadAIRoundList();
+    }
+
+    function logout() { localStorage.clear(); window.location.href = '/login'; }
+
+    function daysLeft(d) {
+      const diff = new Date(d) - new Date();
+      if (diff < 0) return '⚠ Deadline passed';
+      const days = Math.floor(diff / 86400000);
+      return days === 0 ? '⚠ Due today!' : `${days} day${days !== 1 ? 's' : ''} left`;
+    }
+
+    // ─── BROWSE ───
+    async function loadBrowse() {
+      const drives = await API.get('/api/applicant/drives');
+      document.getElementById('browseList').innerHTML = drives.length === 0
+        ? '<div class="text-center py-16 text-gray-400"><p class="text-lg">No open drives right now.</p><p class="text-sm mt-1">Check back later!</p></div>'
+        : drives.map(d => `
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-4 hover:shadow-md transition">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <h3 class="font-semibold text-gray-800 text-lg">${d.roleName}</h3>
+                <p class="text-blue-600 text-sm">${d.orgId?.name || 'Unknown Org'}</p>
+              </div>
+              <span class="text-xs text-orange-500 font-medium bg-orange-50 px-2 py-1 rounded-full">⏰ ${daysLeft(d.deadline)}</span>
+            </div>
+            <p class="text-gray-600 text-sm mb-3">${d.description || ''}</p>
+            ${d.eligibility ? `<p class="text-xs text-gray-400 mb-3">📋 ${d.eligibility}</p>` : ''}
+            <div class="flex justify-between items-center">
+              <p class="text-xs text-gray-400">Deadline: ${new Date(d.deadline).toLocaleString()}</p>
+              <button onclick="openApplyModal('${d._id}', '${d.roleName.replace(/'/g,'')}', '${(d.orgId?.name || '').replace(/'/g,'')}')"
+                class="px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 font-medium">Apply Now →</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function openApplyModal(driveId, roleName, orgName) {
+      currentDriveId = driveId;
+      document.getElementById('applyDriveTitle').textContent = `Apply for: ${roleName}`;
+      document.getElementById('applyDriveOrg').textContent = orgName;
+      const u = JSON.parse(localStorage.getItem('user') || '{}');
+      document.getElementById('applyName').value = u.name || '';
+      document.getElementById('applyEmail').value = u.email || '';
+      document.getElementById('applyMsg').classList.add('hidden');
+      document.getElementById('applyModal').classList.remove('hidden');
+    }
+
+    async function submitApplication() {
+      const name = document.getElementById('applyName').value.trim();
+      const email = document.getElementById('applyEmail').value.trim();
+      const year = document.getElementById('applyYear').value;
+      const branch = document.getElementById('applyBranch').value.trim();
+      const cvFile = document.getElementById('applyCV').files[0];
+      if (!name || !email || !year || !branch || !cvFile) return showApplyMsg('Please fill in all fields and upload your CV', 'error');
+
+      const formData = new FormData();
+      formData.append('name', name);
+      formData.append('email', email);
+      formData.append('year', year);
+      formData.append('branch', branch);
+      formData.append('cv', cvFile);
+
+      const btn = document.querySelector('#applyModal button');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch(`/api/applicant/apply/${currentDriveId}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showApplyMsg('✅ Application submitted successfully!', 'success');
+          setTimeout(() => {
+            document.getElementById('applyModal').classList.add('hidden');
+            showTab('applications');
+          }, 1500);
+        } else {
+          showApplyMsg(data.error || 'Submission failed', 'error');
+          btn.disabled = false;
+          btn.textContent = 'Submit Application';
+        }
+      } catch (e) {
+        showApplyMsg('Network error. Please try again.', 'error');
+        btn.disabled = false;
+        btn.textContent = 'Submit Application';
+      }
+    }
+
+    function showApplyMsg(msg, type) {
+      const el = document.getElementById('applyMsg');
+      el.textContent = msg;
+      el.className = `text-sm py-2 px-3 rounded-lg ${type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`;
+      el.classList.remove('hidden');
+    }
+
+    // ─── MY APPLICATIONS ───
+    async function loadApplications() {
+      const apps = await API.get('/api/applicant/applications');
+      const statusColor = { applied: 'bg-gray-100 text-gray-600', ai_processing: 'bg-blue-100 text-blue-700', ai_questions_ready: 'bg-cyan-100 text-cyan-700', ai_round_completed: 'bg-indigo-100 text-indigo-700', pi_pending: 'bg-yellow-100 text-yellow-700', pi_completed: 'bg-green-100 text-green-700' };
+      const selColor = { pending: 'text-gray-400', selected: 'text-green-600 font-bold', waitlisted: 'text-yellow-600 font-bold', rejected: 'text-red-500' };
+      document.getElementById('appsList').innerHTML = apps.length === 0
+        ? '<div class="text-center py-16 text-gray-400"><p>No applications yet.</p><p class="text-sm mt-1">Browse open drives and apply!</p></div>'
+        : apps.map(a => `
+          <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-4">
+            <div class="flex justify-between items-start">
+              <div>
+                <h3 class="font-semibold text-gray-800">${a.driveId?.roleName || 'Unknown Role'}</h3>
+                <p class="text-sm text-blue-600">${a.orgId?.name || 'Unknown Org'}</p>
+                <p class="text-xs text-gray-400 mt-1">Applied: ${new Date(a.createdAt).toLocaleDateString()}</p>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2 py-1 rounded-full text-xs font-medium ${statusColor[a.status] || 'bg-gray-100 text-gray-500'}">${a.status.replace(/_/g,' ')}</span>
+                ${a.selectionStatus !== 'pending' ? `<p class="mt-1 text-xs ${selColor[a.selectionStatus]}">${a.selectionStatus.toUpperCase()}</p>` : ''}
+              </div>
+            </div>
+            <div class="mt-3 flex gap-4 text-sm">
+              <span class="text-gray-500">CV: <strong>${a.cvScore ?? '—'}</strong></span>
+              <span class="text-gray-500">AI: <strong>${a.aiRoundScore ?? '—'}</strong></span>
+              <span class="text-gray-500">PI: <strong>${a.piScore ?? '—'}</strong></span>
+              ${a.finalScore ? `<span class="text-blue-700 font-bold">Final: ${a.finalScore}</span>` : ''}
+            </div>
+            ${a.status === 'ai_questions_ready' && !a.aiRoundCompleted ? `
+              <button onclick="startAIRound('${a._id}')" class="mt-3 px-4 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700">
+                🤖 Start AI Interview Round
+              </button>
+            ` : ''}
+            ${a.aiRoundCompleted ? '<p class="mt-3 text-xs text-green-600">✅ AI round submitted — awaiting scoring</p>' : ''}
+          </div>
+        `).join('');
+    }
+
+    // ─── AI ROUND ───
+    async function loadAIRoundList() {
+      const apps = await API.get('/api/applicant/applications');
+      const eligible = apps.filter(a => a.status === 'ai_questions_ready' && !a.aiRoundCompleted);
+      const el = document.getElementById('airoundContent');
+      if (!eligible.length) {
+        el.innerHTML = `
+          <div class="bg-white rounded-xl border border-gray-100 p-8 text-center text-gray-400">
+            <p class="text-lg mb-2">No AI rounds pending</p>
+            <p class="text-sm">Your AI round will appear here once the admin triggers screening after the application deadline.</p>
+          </div>
+        `;
+        return;
+      }
+      el.innerHTML = eligible.map(a => `
+        <div class="bg-white rounded-xl shadow-sm border border-yellow-200 p-5 mb-4">
+          <h3 class="font-semibold text-gray-800">${a.driveId?.roleName}</h3>
+          <p class="text-sm text-gray-500 mb-3">AI round ready. You'll have 60 minutes once started. Questions are personalized to your CV.</p>
+          <button onclick="startAIRound('${a._id}')" class="px-5 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium text-sm">
+            🤖 Start Interview Round
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function startAIRound(appId) {
+      currentAppId = appId;
+      const data = await fetch(`/api/applicant/ai-round/${appId}/start`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` }
+      }).then(r => r.json());
+      if (data.error) return alert(data.error);
+      document.getElementById('aiRoundQuestions').innerHTML = data.questions.map(q => `
+        <div class="mb-5 p-4 border border-gray-100 rounded-xl">
+          <p class="text-sm font-semibold text-gray-700 mb-2">Q${q.index + 1}: ${q.question}</p>
+          <textarea id="ans_${q.index}" rows="4" class="w-full border border-gray-200 rounded-lg p-3 text-sm outline-none focus:border-blue-400 resize-none" placeholder="Type your answer here..."></textarea>
+    </div>
+  `).join('');
+  startTimer(new Date(data.deadline));
+  document.getElementById('aiRoundModal').classList.remove('hidden');
+}
+
+function startTimer(deadline) {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const remaining = new Date(deadline) - new Date();
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timerDisplay').textContent = 'TIME UP!';
+      submitAIRound();
+      return;
+    }
+    const m = Math.floor(remaining / 60000);
+    const s = Math.floor((remaining % 60000) / 1000);
+    document.getElementById('timerDisplay').textContent = `⏱ ${m}:${s.toString().padStart(2,'0')} remaining`;
+  }, 1000);
+}
+
+async function submitAIRound() {
+  clearInterval(timerInterval);
+  const textareas = document.querySelectorAll('#aiRoundQuestions textarea');
+  const answers = [];
+  textareas.forEach((ta, i) => answers.push({ index: i, answer: ta.value.trim() }));
+  const res = await fetch(`/api/applicant/ai-round/${currentAppId}/submit`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ answers })
+  });
+  const data = await res.json();
+  document.getElementById('aiRoundModal').classList.add('hidden');
+  alert(data.message || data.error || 'Submitted!');
+  showTab('applications');
+}
+
+showTab('browse');
+  </script>
+</body>
+</html>

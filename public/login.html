@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — Recruit AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen flex items-center justify-center">
+  <div class="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
+    <div class="text-center mb-8">
+      <div class="text-4xl font-bold text-blue-600 mb-1">🎯 Recruit AI</div>
+      <p class="text-gray-500 text-sm">AI-Powered Recruitment Platform</p>
+    </div>
+    <h2 class="text-2xl font-semibold text-gray-800 mb-6">Sign In</h2>
+    <div id="error" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 mb-4 text-sm"></div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+        <input id="email" type="email" placeholder="you@example.com"
+          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"/>
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+        <input id="password" type="password" placeholder="••••••••"
+          class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"/>
+      </div>
+      <button onclick="login()"
+        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition">
+        Sign In
+      </button>
+    </div>
+    <p class="text-center text-sm text-gray-500 mt-6">
+      Don't have an account? <a href="/register" class="text-blue-600 font-medium hover:underline">Register</a>
+    </p>
+    <p class="text-center text-sm text-gray-400 mt-2">
+      <a href="/" class="hover:underline">← Browse as guest</a>
+    </p>
+  </div>
+  <script>
+    // Redirect if already logged in
+    const token = localStorage.getItem('token');
+    const role = localStorage.getItem('role');
+    if (token && role) window.location.href = '/' + role;
+
+    async function login() {
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if (!email || !password) return showError('Please fill in all fields');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) return showError(data.error);
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('role', data.user.role);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        window.location.href = '/' + data.user.role;
+      } catch (e) {
+        showError('Server error. Please try again.');
+      }
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+  </script>
+</body>
+</html>

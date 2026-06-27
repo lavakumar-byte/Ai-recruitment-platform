@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recruit AI — Campus Recruitment Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Nav -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="/" class="text-2xl font-bold text-blue-600">🎯 Recruit AI</a>
+      <div class="flex gap-3" id="navBtns">
+        <a href="/login" class="px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50">Login</a>
+        <a href="/register" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700">Register</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white py-16 px-4 text-center">
+    <h1 class="text-4xl font-bold mb-3">AI-Powered Campus Recruitment</h1>
+    <p class="text-blue-100 text-lg">Discover opportunities. Get screened fairly. Join amazing orgs.</p>
+  </div>
+
+  <!-- Org Hub & Drives -->
+  <div class="max-w-6xl mx-auto px-4 py-10">
+    <div id="loading" class="text-center text-gray-400 py-16">Loading organizations...</div>
+    <div id="content" class="hidden">
+      <!-- Orgs Section -->
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Organizations</h2>
+      <div id="orgGrid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12"></div>
+
+      <!-- Active Drives -->
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Open Drives</h2>
+      <div id="drivesGrid" class="grid md:grid-cols-2 gap-6"></div>
+    </div>
+  </div>
+
+  <!-- Org Hub Modal -->
+  <div id="orgModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+      <div id="orgModalContent" class="p-6"></div>
+      <div class="p-4 border-t flex justify-end">
+        <button onclick="document.getElementById('orgModal').classList.add('hidden')"
+          class="px-4 py-2 bg-gray-100 rounded-lg text-sm hover:bg-gray-200">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const role = localStorage.getItem('role');
+    if (token && role) {
+      const navBtns = document.getElementById('navBtns');
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      navBtns.innerHTML = `
+        <a href="/${role}" class="px-4 py-2 text-sm font-medium text-blue-600 border border-blue-600 rounded-lg hover:bg-blue-50">My Dashboard</a>
+        <button onclick="logout()" class="px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">Logout</button>
+      `;
+    }
+    function logout() {
+      localStorage.clear();
+      window.location.reload();
+    }
+
+    function daysLeft(deadline) {
+      const diff = new Date(deadline) - new Date();
+      if (diff < 0) return 'Closed';
+      const d = Math.floor(diff / 86400000);
+      return d === 0 ? 'Due today!' : `${d} day${d !== 1 ? 's' : ''} left`;
+    }
+
+    async function loadData() {
+      try {
+        const [orgsRes, drivesRes] = await Promise.all([
+          fetch('/api/public/orgs'),
+          fetch('/api/public/drives')
+        ]);
+        const orgs = await orgsRes.json();
+        const drives = await drivesRes.json();
+
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('content').classList.remove('hidden');
+
+        const orgGrid = document.getElementById('orgGrid');
+        if (orgs.length === 0) {
+          orgGrid.innerHTML = '<p class="text-gray-400 col-span-3">No organizations yet.</p>';
+        } else {
+          orgGrid.innerHTML = orgs.map(o => `
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition cursor-pointer" onclick="loadOrgHub('${o._id}')">
+              <div class="flex items-center gap-3 mb-3">
+                <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 font-bold text-lg">
+                  ${o.logo ? `<img src="${o.logo}" class="w-12 h-12 rounded-xl object-cover"/>` : o.name[0]}
+                </div>
+                <div>
+                  <h3 class="font-semibold text-gray-800">${o.name}</h3>
+                  <p class="text-xs text-gray-400">${(o.domains || []).join(' · ') || 'Multiple Domains'}</p>
+                </div>
+              </div>
+              <p class="text-sm text-gray-600 line-clamp-2">${o.description || 'Click to view details and active drives.'}</p>
+              <div class="mt-3 flex gap-2 flex-wrap">
+                ${o.socialLinks?.website ? `<a href="${o.socialLinks.website}" target="_blank" class="text-xs text-blue-500 hover:underline">🌐 Website</a>` : ''}
+                ${o.socialLinks?.linkedin ? `<a href="${o.socialLinks.linkedin}" target="_blank" class="text-xs text-blue-500 hover:underline">💼 LinkedIn</a>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+
+        const drivesGrid = document.getElementById('drivesGrid');
+        if (drives.length === 0) {
+          drivesGrid.innerHTML = '<p class="text-gray-400 col-span-2">No open drives right now. Check back soon!</p>';
+        } else {
+          drivesGrid.innerHTML = drives.map(d => `
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition">
+              <div class="flex justify-between items-start mb-2">
+                <div>
+                  <h3 class="font-semibold text-gray-800">${d.roleName}</h3>
+                  <p class="text-sm text-blue-600">${d.orgId?.name || 'Unknown Org'}</p>
+                </div>
+                <span class="px-2 py-1 bg-green-100 text-green-700 text-xs rounded-full font-medium">Open</span>
+              </div>
+              <p class="text-sm text-gray-500 mb-3 line-clamp-2">${d.description || 'No description provided.'}</p>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-orange-500 font-medium">⏰ ${daysLeft(d.deadline)}</span>
+                ${token && role === 'applicant'
+                  ? `<a href="/applicant" class="px-3 py-1.5 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700">Apply →</a>`
+                  : `<a href="/login" class="px-3 py-1.5 border border-blue-600 text-blue-600 text-sm rounded-lg hover:bg-blue-50">Login to Apply</a>`}
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch (err) {
+        document.getElementById('loading').textContent = 'Error loading data. Please refresh.';
+      }
+    }
+
+    async function loadOrgHub(orgId) {
+      try {
+        const res = await fetch(`/api/public/orgs/${orgId}`);
+        const { org, drives, events, announcements } = await res.json();
+        document.getElementById('orgModalContent').innerHTML = `
+          <div class="mb-6">
+            <div class="flex items-center gap-4 mb-4">
+              <div class="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 font-bold text-2xl">
+                ${org.name[0]}
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-gray-800">${org.name}</h2>
+                <p class="text-gray-500">${(org.domains || []).join(' · ')}</p>
+              </div>
+            </div>
+            <p class="text-gray-600">${org.description || ''}</p>
+          </div>
+          ${announcements.length > 0 ? `
+            <div class="mb-6">
+              <h3 class="font-semibold text-gray-700 mb-3">📢 Announcements</h3>
+              ${announcements.map(a => `
+                <div class="bg-yellow-50 border border-yellow-100 rounded-lg p-3 mb-2">
+                  <p class="text-sm font-medium text-gray-800">${a.title || ''}</p>
+                  <p class="text-sm text-gray-600">${a.content}</p>
+                  <p class="text-xs text-gray-400 mt-1">${new Date(a.createdAt).toLocaleDateString()}</p>
+                </div>
+              `).join('')}
+            </div>` : ''}
+          ${drives.length > 0 ? `
+            <div class="mb-6">
+              <h3 class="font-semibold text-gray-700 mb-3">💼 Recruitment Drives</h3>
+              ${drives.map(d => `
+                <div class="border border-gray-200 rounded-lg p-3 mb-2 flex justify-between items-center">
+                  <div>
+                    <p class="font-medium text-gray-800">${d.roleName}</p>
+                    <p class="text-xs text-gray-400">Deadline: ${new Date(d.deadline).toLocaleDateString()}</p>
+                  </div>
+                  <span class="px-2 py-1 text-xs rounded-full ${d.status === 'open' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}">${d.status}</span>
+                </div>
+              `).join('')}
+            </div>` : ''}
+          ${events.length > 0 ? `
+            <div class="mb-4">
+              <h3 class="font-semibold text-gray-700 mb-3">📅 Events</h3>
+              ${events.map(e => `
+                <div class="border border-gray-200 rounded-lg p-3 mb-2">
+                  <p class="font-medium text-gray-800">${e.title}</p>
+                  <p class="text-xs text-gray-500">${new Date(e.date).toLocaleDateString()} ${e.time || ''} ${e.venue ? '— ' + e.venue : ''}</p>
+                  <p class="text-sm text-gray-600 mt-1">${e.description || ''}</p>
+                  <button onclick="registerEvent('${e._id}')" class="mt-2 text-xs text-blue-600 hover:underline">Register for this event →</button>
+                </div>
+              `).join('')}
+            </div>` : ''}
+        `;
+        document.getElementById('orgModal').classList.remove('hidden');
+      } catch (e) { alert('Error loading org details'); }
+    }
+
+    async function registerEvent(eventId) {
+      const name = prompt('Your name:');
+      const email = prompt('Your email:');
+      if (!name || !email) return;
+      const res = await fetch(`/api/public/events/${eventId}/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email })
+      });
+      const data = await res.json();
+      alert(data.message || data.error);
+    }
+
+    loadData();
+  </script>
+</body>
+</html>

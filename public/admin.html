@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — Recruit AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- Nav -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <span class="text-xl font-bold text-blue-600">🎯 Recruit AI</span>
+        <span class="text-sm text-gray-400">Admin Dashboard</span>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="userName" class="text-sm text-gray-600"></span>
+        <button onclick="logout()" class="text-sm text-red-500 hover:underline">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Tabs -->
+  <div class="bg-white border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto">
+      <button onclick="showTab('org')" id="tab-org" class="tab-btn px-5 py-3.5 text-sm font-medium whitespace-nowrap border-b-2 border-blue-600 text-blue-600">🏢 My Org</button>
+      <button onclick="showTab('drives')" id="tab-drives" class="tab-btn px-5 py-3.5 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-500 hover:text-gray-700">💼 Drives</button>
+      <button onclick="showTab('matrix')" id="tab-matrix" class="tab-btn px-5 py-3.5 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-500 hover:text-gray-700">📊 Score Matrix</button>
+      <button onclick="showTab('interviewers')" id="tab-interviewers" class="tab-btn px-5 py-3.5 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-500 hover:text-gray-700">👤 Interviewers</button>
+      <button onclick="showTab('hub')" id="tab-hub" class="tab-btn px-5 py-3.5 text-sm font-medium whitespace-nowrap border-b-2 border-transparent text-gray-500 hover:text-gray-700">📢 Org Hub</button>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- ORG TAB -->
+    <div id="section-org">
+      <h2 class="text-xl font-bold text-gray-800 mb-5">Organization Profile</h2>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 max-w-2xl">
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Organization Name *</label>
+            <input id="orgName" class="input-field" placeholder="e.g. Google Developer Student Club"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+            <textarea id="orgDesc" rows="3" class="input-field" placeholder="What does your org do?"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Domains (comma separated)</label>
+            <input id="orgDomains" class="input-field" placeholder="Tech, Design, Marketing"/>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Website</label>
+              <input id="orgWebsite" class="input-field" placeholder="https://..."/>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">LinkedIn</label>
+              <input id="orgLinkedin" class="input-field" placeholder="https://linkedin.com/..."/>
+            </div>
+          </div>
+          <div id="orgMsg" class="hidden text-sm py-2 px-3 rounded-lg"></div>
+          <div class="flex gap-3">
+            <button onclick="saveOrg()" class="px-5 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium">Save Org Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRIVES TAB -->
+    <div id="section-drives" class="hidden">
+      <div class="flex justify-between items-center mb-5">
+        <h2 class="text-xl font-bold text-gray-800">Recruitment Drives</h2>
+        <button onclick="showCreateDrive()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">+ New Drive</button>
+      </div>
+
+      <!-- Create Drive Form -->
+      <div id="createDriveForm" class="hidden bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6 max-w-2xl">
+        <h3 class="font-semibold text-gray-800 mb-4">Create New Drive</h3>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Role Name *</label>
+            <input id="driveRole" class="input-field" placeholder="e.g. Full Stack Developer"/>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Description *</label>
+            <textarea id="driveDesc" rows="3" class="input-field" placeholder="What will this person do?"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Eligibility Criteria</label>
+            <textarea id="driveElig" rows="2" class="input-field" placeholder="e.g. 2nd/3rd year CSE/IT students, CGPA > 7"></textarea>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Application Deadline *</label>
+            <input id="driveDeadline" type="datetime-local" class="input-field"/>
+          </div>
+          <div class="bg-blue-50 rounded-lg p-4">
+            <p class="text-sm font-medium text-blue-800 mb-3">Stage Weightages (must sum to 100%)</p>
+            <div class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-xs text-gray-600">CV Score %</label>
+                <input id="wCV" type="number" value="20" min="0" max="100" class="input-field mt-1" oninput="updateWeightSum()"/>
+              </div>
+              <div>
+                <label class="text-xs text-gray-600">AI Round %</label>
+                <input id="wAI" type="number" value="40" min="0" max="100" class="input-field mt-1" oninput="updateWeightSum()"/>
+              </div>
+              <div>
+                <label class="text-xs text-gray-600">PI Round %</label>
+                <input id="wPI" type="number" value="40" min="0" max="100" class="input-field mt-1" oninput="updateWeightSum()"/>
+              </div>
+            </div>
+            <p id="weightSum" class="text-xs mt-2 font-medium text-green-600">✓ Sum: 100%</p>
+          </div>
+          <div id="driveMsg" class="hidden text-sm py-2 px-3 rounded-lg"></div>
+          <div class="flex gap-3">
+            <button onclick="createDrive()" class="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700">Create Drive</button>
+            <button onclick="document.getElementById('createDriveForm').classList.add('hidden')" class="px-5 py-2 bg-gray-100 rounded-lg text-sm hover:bg-gray-200">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drives List -->
+      <div id="drivesList"></div>
+
+      <!-- Drive Detail -->
+      <div id="driveDetail" class="hidden">
+        <button onclick="closeDriveDetail()" class="mb-4 text-sm text-blue-600 hover:underline">← Back to drives</button>
+        <div id="driveDetailContent"></div>
+      </div>
+    </div>
+
+    <!-- MATRIX TAB -->
+    <div id="section-matrix" class="hidden">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Score Matrix</h2>
+      <div class="mb-4">
+        <label class="text-sm font-medium text-gray-700 mr-2">Select Drive:</label>
+        <select id="matrixDriveSelect" onchange="loadMatrix()" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+          <option value="">-- Select a drive --</option>
+        </select>
+      </div>
+      <div id="matrixContent"></div>
+    </div>
+
+    <!-- INTERVIEWERS TAB -->
+    <div id="section-interviewers" class="hidden">
+      <h2 class="text-xl font-bold text-gray-800 mb-4">Interviewer Accounts</h2>
+      <p class="text-sm text-gray-500 mb-4">These are all users who registered with the Interviewer role. Assign them to drives from the Drives section.</p>
+      <div id="interviewersList"></div>
+    </div>
+
+    <!-- ORG HUB TAB -->
+    <div id="section-hub" class="hidden">
+      <h2 class="text-xl font-bold text-gray-800 mb-5">Org Hub Management</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Announcements -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <h3 class="font-semibold text-gray-800 mb-4">📢 Post Announcement</h3>
+          <input id="annTitle" class="input-field mb-3" placeholder="Announcement title"/>
+          <textarea id="annContent" rows="3" class="input-field mb-3" placeholder="Announcement content..."></textarea>
+          <button onclick="postAnnouncement()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Post</button>
+        </div>
+        <!-- Events -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+          <h3 class="font-semibold text-gray-800 mb-4">📅 Create Event</h3>
+          <input id="evTitle" class="input-field mb-3" placeholder="Event title"/>
+          <textarea id="evDesc" rows="2" class="input-field mb-3" placeholder="Description"></textarea>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <input id="evDate" type="date" class="input-field"/>
+            <input id="evTime" type="time" class="input-field"/>
+          </div>
+          <input id="evVenue" class="input-field mb-3" placeholder="Venue"/>
+          <button onclick="createEvent()" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">Create</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal for candidate detail -->
+  <div id="candidateModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+      <div id="candidateModalContent" class="p-6"></div>
+      <div class="p-4 border-t flex justify-end">
+        <button onclick="document.getElementById('candidateModal').classList.add('hidden')"
+          class="px-4 py-2 bg-gray-100 rounded-lg text-sm hover:bg-gray-200">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .input-field { width: 100%; border: 1px solid #d1d5db; border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; outline: none; }
+    .input-field:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    .tab-btn { transition: all 0.15s; }
+    .status-pill { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
+  </style>
+
+  <script>
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!token || user.role !== 'admin') window.location.href = '/login';
+    document.getElementById('userName').textContent = user.name || 'Admin';
+
+    const API = {
+      get: (url) => fetch(url, { headers: { Authorization: `Bearer ${token}` } }).then(r => r.json()),
+      post: (url, data) => fetch(url, {
+        method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(r => r.json()),
+      put: (url, data) => fetch(url, {
+        method: 'PUT', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(r => r.json())
+    };
+
+    let drives = [];
+
+    function showTab(tab) {
+      ['org','drives','matrix','interviewers','hub'].forEach(t => {
+        document.getElementById('section-' + t).classList.add('hidden');
+        document.getElementById('tab-' + t).classList.remove('border-blue-600','text-blue-600');
+        document.getElementById('tab-' + t).classList.add('border-transparent','text-gray-500');
+      });
+      document.getElementById('section-' + tab).classList.remove('hidden');
+      document.getElementById('tab-' + tab).classList.add('border-blue-600','text-blue-600');
+      document.getElementById('tab-' + tab).classList.remove('border-transparent','text-gray-500');
+      if (tab === 'drives') loadDrives();
+      if (tab === 'matrix') loadDrivesForMatrix();
+      if (tab === 'interviewers') loadInterviewers();
+      if (tab === 'org') loadOrg();
+    }
+
+    function logout() { localStorage.clear(); window.location.href = '/login'; }
+
+    // ─── ORG ───
+    async function loadOrg() {
+      const org = await API.get('/api/admin/org');
+      if (org._id) {
+        document.getElementById('orgName').value = org.name || '';
+        document.getElementById('orgDesc').value = org.description || '';
+        document.getElementById('orgDomains').value = (org.domains || []).join(', ');
+        document.getElementById('orgWebsite').value = org.socialLinks?.website || '';
+        document.getElementById('orgLinkedin').value = org.socialLinks?.linkedin || '';
+      }
+    }
+
+    async function saveOrg() {
+      const name = document.getElementById('orgName').value.trim();
+      if (!name) return showMsg('orgMsg', 'Organization name is required', 'error');
+      const data = {
+        name,
+        description: document.getElementById('orgDesc').value.trim(),
+        domains: document.getElementById('orgDomains').value.split(',').map(d => d.trim()).filter(Boolean),
+        socialLinks: {
+          website: document.getElementById('orgWebsite').value.trim(),
+          linkedin: document.getElementById('orgLinkedin').value.trim()
+        }
+      };
+      const org = await API.get('/api/admin/org');
+      let res;
+      if (org._id) res = await API.put('/api/admin/org', data);
+      else res = await API.post('/api/admin/org', data);
+      showMsg('orgMsg', res.name ? '✅ Org saved!' : res.error, res.name ? 'success' : 'error');
+    }
+
+    // ─── DRIVES ───
+    function showCreateDrive() {
+      document.getElementById('createDriveForm').classList.toggle('hidden');
+      document.getElementById('driveDetail').classList.add('hidden');
+      document.getElementById('drivesList').classList.remove('hidden');
+    }
+    function updateWeightSum() {
+      const s = (+document.getElementById('wCV').value || 0) + (+document.getElementById('wAI').value || 0) + (+document.getElementById('wPI').value || 0);
+      const el = document.getElementById('weightSum');
+      el.textContent = `${s === 100 ? '✓' : '⚠'} Sum: ${s}%`;
+      el.className = `text-xs mt-2 font-medium ${s === 100 ? 'text-green-600' : 'text-red-500'}`;
+    }
+
+    async function loadDrives() {
+      drives = await API.get('/api/admin/drives');
+      const el = document.getElementById('drivesList');
+      if (!drives.length) {
+        el.innerHTML = '<div class="text-center py-12 text-gray-400"><p class="text-lg">No drives yet.</p><p class="text-sm mt-1">Create your first recruitment drive!</p></div>';
+        return;
+      }
+      const statusColor = { open: 'bg-green-100 text-green-700', ai_screening: 'bg-blue-100 text-blue-700', pi_round: 'bg-purple-100 text-purple-700', completed: 'bg-gray-100 text-gray-600' };
+      el.innerHTML = drives.map(d => `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 mb-3 hover:shadow-md transition">
+          <div class="flex justify-between items-start">
+            <div>
+              <h3 class="font-semibold text-gray-800 text-lg">${d.roleName}</h3>
+              <p class="text-sm text-gray-500">Deadline: ${new Date(d.deadline).toLocaleString()}</p>
+              <p class="text-xs text-gray-400 mt-1">CV: ${d.weightages.cv}% | AI: ${d.weightages.aiRound}% | PI: ${d.weightages.piRound}%</p>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <span class="status-pill ${statusColor[d.status] || 'bg-gray-100 text-gray-600'}">${d.status.replace('_',' ').toUpperCase()}</span>
+              <button onclick="openDriveDetail('${d._id}')" class="text-xs text-blue-600 hover:underline">Manage →</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function createDrive() {
+      const cv = +document.getElementById('wCV').value;
+      const ai = +document.getElementById('wAI').value;
+      const pi = +document.getElementById('wPI').value;
+      if (Math.abs(cv + ai + pi - 100) > 0.01) return showMsg('driveMsg', 'Weightages must sum to 100', 'error');
+      const res = await API.post('/api/admin/drives', {
+        roleName: document.getElementById('driveRole').value.trim(),
+        description: document.getElementById('driveDesc').value.trim(),
+        eligibility: document.getElementById('driveElig').value.trim(),
+        deadline: document.getElementById('driveDeadline').value,
+        weightages: { cv, aiRound: ai, piRound: pi }
+      });
+      if (res._id) {
+        showMsg('driveMsg', '✅ Drive created!', 'success');
+        setTimeout(() => { document.getElementById('createDriveForm').classList.add('hidden'); loadDrives(); }, 1000);
+      } else {
+        showMsg('driveMsg', res.error || 'Error creating drive', 'error');
+      }
+    }
+
+    async function openDriveDetail(driveId) {
+      document.getElementById('drivesList').classList.add('hidden');
+      document.getElementById('createDriveForm').classList.add('hidden');
+      document.getElementById('driveDetail').classList.remove('hidden');
+      const [drive, apps, interviewers] = await Promise.all([
+        API.get(`/api/admin/drives/${driveId}`),
+        API.get(`/api/admin/drives/${driveId}/applications`),
+        API.get('/api/admin/interviewers')
+      ]);
+
+      const statusColor = { applied: 'bg-gray-100 text-gray-600', ai_processing: 'bg-blue-100 text-blue-700', ai_questions_ready: 'bg-cyan-100 text-cyan-700', ai_round_completed: 'bg-indigo-100 text-indigo-700', pi_pending: 'bg-yellow-100 text-yellow-700', pi_completed: 'bg-green-100 text-green-700' };
+      const selColor = { pending: 'bg-gray-100 text-gray-500', selected: 'bg-green-100 text-green-700', waitlisted: 'bg-yellow-100 text-yellow-700', rejected: 'bg-red-100 text-red-600' };
+
+      document.getElementById('driveDetailContent').innerHTML = `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-4">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-xl font-bold text-gray-800">${drive.roleName}</h3>
+              <p class="text-sm text-gray-500">Deadline: ${new Date(drive.deadline).toLocaleString()} | Status: <span class="font-medium">${drive.status}</span></p>
+            </div>
+            <div class="flex gap-2 flex-wrap justify-end">
+              ${drive.status === 'open' ? `<button onclick="triggerAI('${driveId}')" class="px-3 py-1.5 bg-purple-600 text-white text-xs rounded-lg hover:bg-purple-700">🤖 Trigger AI Screening</button>` : ''}
+              ${drive.status === 'ai_screening' ? `<button onclick="advancePI('${driveId}')" class="px-3 py-1.5 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700">➡ Advance to PI Round</button>` : ''}
+              ${drive.status === 'pi_round' ? `<button onclick="dispatchEmails('${driveId}')" class="px-3 py-1.5 bg-orange-600 text-white text-xs rounded-lg hover:bg-orange-700">📧 Dispatch Emails</button>` : ''}
+            </div>
+          </div>
+
+          <!-- Assign Interviewers -->
+          <div class="border-t pt-4 mb-4">
+            <h4 class="text-sm font-semibold text-gray-700 mb-2">Assign Interviewers</h4>
+            <div class="flex gap-2 flex-wrap" id="interviewerCheckboxes">
+              ${interviewers.map(iv => {
+                const assigned = (drive.assignedInterviewers || []).some(a => a.interviewerId && (a.interviewerId._id || a.interviewerId).toString() === iv._id);
+                return `<label class="flex items-center gap-1.5 text-sm bg-gray-50 border rounded-lg px-3 py-1.5 cursor-pointer hover:bg-gray-100">
+                  <input type="checkbox" value="${iv._id}" ${assigned ? 'checked' : ''}/> ${iv.name}
+                </label>`;
+              }).join('') || '<p class="text-sm text-gray-400">No interviewers registered yet.</p>'}
+            </div>
+            <button onclick="saveInterviewers('${driveId}')" class="mt-2 px-3 py-1.5 text-xs bg-blue-600 text-white rounded-lg hover:bg-blue-700">Save Assignments</button>
+          </div>
+
+          <!-- Update Weightages -->
+          <div class="border-t pt-4">
+            <h4 class="text-sm font-semibold text-gray-700 mb-2">Update Stage Weightages</h4>
+            <div class="flex gap-3 items-end">
+              <div><label class="text-xs text-gray-500">CV %</label><input id="uwCV" type="number" value="${drive.weightages.cv}" class="input-field w-20 mt-1"/></div>
+              <div><label class="text-xs text-gray-500">AI %</label><input id="uwAI" type="number" value="${drive.weightages.aiRound}" class="input-field w-20 mt-1"/></div>
+              <div><label class="text-xs text-gray-500">PI %</label><input id="uwPI" type="number" value="${drive.weightages.piRound}" class="input-field w-20 mt-1"/></div>
+              <button onclick="updateWeightages('${driveId}')" class="px-3 py-2 text-xs bg-gray-700 text-white rounded-lg hover:bg-gray-800">Update & Recompute</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Applications Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <h4 class="font-semibold text-gray-800 mb-4">Applications (${apps.length})</h4>
+          ${apps.length === 0 ? '<p class="text-gray-400 text-sm">No applications yet.</p>' : `
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="border-b text-gray-500 text-xs">
+                    <th class="pb-2 text-left">Candidate</th>
+                    <th class="pb-2 text-left">Branch/Year</th>
+                    <th class="pb-2 text-center">Stage</th>
+                    <th class="pb-2 text-center">CV</th>
+                    <th class="pb-2 text-center">AI</th>
+                    <th class="pb-2 text-center">PI</th>
+                    <th class="pb-2 text-center">Final</th>
+                    <th class="pb-2 text-center">Selection</th>
+                    <th class="pb-2 text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${apps.map(a => `
+                    <tr class="border-b border-gray-50 hover:bg-gray-50">
+                      <td class="py-2.5">
+                        <p class="font-medium text-gray-800">${a.name}</p>
+                        <p class="text-xs text-gray-400">${a.email}</p>
+                      </td>
+                      <td class="py-2.5 text-gray-500">${a.branch} / Y${a.year}</td>
+                      <td class="py-2.5 text-center"><span class="status-pill ${statusColor[a.status] || ''}">${a.status.replace(/_/g,' ')}</span></td>
+                      <td class="py-2.5 text-center font-medium">${a.cvScore !== null ? a.cvScore : '—'}</td>
+                      <td class="py-2.5 text-center font-medium">${a.aiRoundScore !== null ? a.aiRoundScore : '—'}</td>
+                      <td class="py-2.5 text-center font-medium">${a.piScore !== null ? a.piScore : '—'}</td>
+                      <td class="py-2.5 text-center font-bold text-blue-700">${a.finalScore !== null ? a.finalScore : '—'}</td>
+                      <td class="py-2.5 text-center">
+                        <select onchange="updateSelectionStatus('${a._id}', this.value)" class="text-xs border border-gray-200 rounded px-1 py-0.5 bg-white">
+                          <option value="pending" ${a.selectionStatus==='pending'?'selected':''}>Pending</option>
+                          <option value="selected" ${a.selectionStatus==='selected'?'selected':''}>Selected</option>
+                          <option value="waitlisted" ${a.selectionStatus==='waitlisted'?'selected':''}>Waitlisted</option>
+                          <option value="rejected" ${a.selectionStatus==='rejected'?'selected':''}>Rejected</option>
+                        </select>
+                      </td>
+                      <td class="py-2.5 text-center">
+                        <a href="${a.cvUrl}" target="_blank" class="text-xs text-blue-500 hover:underline mr-2">CV</a>
+                        <button onclick="viewCandidate('${a._id}')" class="text-xs text-purple-500 hover:underline">Details</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function closeDriveDetail() {
+      document.getElementById('driveDetail').classList.add('hidden');
+      document.getElementById('drivesList').classList.remove('hidden');
+      loadDrives();
+    }
+
+    async function triggerAI(driveId) {
+      if (!confirm('Start AI screening for all current applications? This runs in the background.')) return;
+      const res = await API.post(`/api/admin/drives/${driveId}/trigger-ai`, {});
+      alert(res.message || res.error);
+    }
+
+    async function advancePI(driveId) {
+      if (!confirm('Advance this drive to PI Round? All AI-completed applicants will be moved forward.')) return;
+      const res = await API.post(`/api/admin/drives/${driveId}/advance-pi`, {});
+      alert(res.message || res.error);
+      openDriveDetail(driveId);
+    }
+
+    async function dispatchEmails(driveId) {
+      if (!confirm('Send result emails to all candidates with a selection status? This cannot be undone.')) return;
+      const res = await API.post(`/api/admin/drives/${driveId}/dispatch-emails`, {});
+      alert(res.message || res.error);
+    }
+
+    async function saveInterviewers(driveId) {
+      const checked = [...document.querySelectorAll('#interviewerCheckboxes input[type="checkbox"]:checked')];
+      const assignments = checked.map(cb => ({ interviewerId: cb.value, domain: '' }));
+      const res = await API.post(`/api/admin/drives/${driveId}/assign-interviewers`, { assignments });
+      alert(res.message || res.error);
+    }
+
+    async function updateWeightages(driveId) {
+      const cv = +document.getElementById('uwCV').value;
+      const aiRound = +document.getElementById('uwAI').value;
+      const piRound = +document.getElementById('uwPI').value;
+      const res = await API.put(`/api/admin/drives/${driveId}/weightages`, { cv, aiRound, piRound });
+      alert(res.message || res.error);
+      openDriveDetail(driveId);
+    }
+
+    async function updateSelectionStatus(appId, status) {
+      await API.put('/api/admin/applications/bulk-status', { updates: [{ applicationId: appId, status }] });
+    }
+
+    async function viewCandidate(appId) {
+      const { application: a, scorecard } = await API.get(`/api/admin/applications/${appId}`);
+      document.getElementById('candidateModalContent').innerHTML = `
+        <h3 class="text-lg font-bold text-gray-800 mb-4">${a.name}</h3>
+        <div class="grid grid-cols-2 gap-4 mb-4 text-sm">
+          <div><span class="text-gray-400">Email:</span> ${a.email}</div>
+          <div><span class="text-gray-400">Branch:</span> ${a.branch}</div>
+          <div><span class="text-gray-400">Year:</span> ${a.year}</div>
+          <div><span class="text-gray-400">CV Score:</span> <strong>${a.cvScore ?? '—'}</strong></div>
+          <div><span class="text-gray-400">AI Score:</span> <strong>${a.aiRoundScore ?? '—'}</strong></div>
+          <div><span class="text-gray-400">PI Score:</span> <strong>${a.piScore ?? '—'}</strong></div>
+          <div><span class="text-gray-400">Final:</span> <strong class="text-blue-700">${a.finalScore ?? '—'}</strong></div>
+        </div>
+        ${a.cvSummary ? `<div class="bg-gray-50 rounded-lg p-3 mb-4"><p class="text-xs font-medium text-gray-500 mb-1">CV Summary</p><p class="text-sm text-gray-700">${a.cvSummary}</p></div>` : ''}
+        <a href="${a.cvUrl}" target="_blank" class="text-sm text-blue-600 hover:underline mb-4 block">📄 View CV</a>
+        ${a.aiQuestions.length ? `
+          <div class="mb-4">
+            <h4 class="font-semibold text-gray-700 text-sm mb-2">AI Interview Q&A</h4>
+            ${a.aiQuestions.map((q, i) => `
+              <div class="border border-gray-100 rounded-lg p-3 mb-2">
+                <p class="text-sm font-medium text-gray-700">Q${i+1}: ${q.question}</p>
+                <p class="text-sm text-gray-500 mt-1">${q.answer || '<em class="text-gray-300">No answer</em>'}</p>
+                ${q.score !== null ? `<p class="text-xs text-blue-600 mt-1">Score: ${q.score}/10 — ${q.feedback}</p>` : ''}
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+        ${scorecard ? `
+          <div class="bg-purple-50 rounded-lg p-4">
+            <h4 class="font-semibold text-purple-800 text-sm mb-2">PI Scorecard (PI Score: ${scorecard.piScore}/100)</h4>
+            ${scorecard.criteria.map(c => `<p class="text-sm text-purple-700">${c.name}: ${c.score}/10 — ${c.remarks || ''}</p>`).join('')}
+            <p class="text-sm text-purple-600 mt-2">Overall: ${scorecard.overallRemarks || ''}</p>
+          </div>
+        ` : ''}
+      `;
+      document.getElementById('candidateModal').classList.remove('hidden');
+    }
+
+    // ─── MATRIX ───
+    async function loadDrivesForMatrix() {
+      drives = await API.get('/api/admin/drives');
+      const sel = document.getElementById('matrixDriveSelect');
+      sel.innerHTML = '<option value="">-- Select a drive --</option>' +
+        drives.map(d => `<option value="${d._id}">${d.roleName} (${d.status})</option>`).join('');
+    }
+
+    async function loadMatrix() {
+      const driveId = document.getElementById('matrixDriveSelect').value;
+      if (!driveId) return;
+      const { matrix, weightages } = await API.get(`/api/admin/drives/${driveId}/matrix`);
+      const selColor = { pending: '#6b7280', selected: '#16a34a', waitlisted: '#d97706', rejected: '#dc2626' };
+      document.getElementById('matrixContent').innerHTML = `
+        <p class="text-xs text-gray-500 mb-3">Weightages — CV: ${weightages.cv}% | AI: ${weightages.aiRound}% | PI: ${weightages.piRound}%</p>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="p-3 text-left text-xs text-gray-500">#</th>
+                <th class="p-3 text-left text-xs text-gray-500">Candidate</th>
+                <th class="p-3 text-center text-xs text-gray-500">CV Score</th>
+                <th class="p-3 text-center text-xs text-gray-500">AI Score</th>
+                <th class="p-3 text-center text-xs text-gray-500">PI Score</th>
+                <th class="p-3 text-center text-xs text-gray-500 font-bold">Final Score</th>
+                <th class="p-3 text-center text-xs text-gray-500">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${matrix.map((r, i) => `
+                <tr class="border-t border-gray-50 hover:bg-gray-50">
+                  <td class="p-3 text-gray-400 text-xs">${i + 1}</td>
+                  <td class="p-3">
+                    <p class="font-medium text-gray-800">${r.name}</p>
+                    <p class="text-xs text-gray-400">${r.branch} | Y${r.year}</p>
+                  </td>
+                  <td class="p-3 text-center">${r.cvScore ?? '—'}</td>
+                  <td class="p-3 text-center">${r.aiRoundScore ?? '—'}</td>
+                  <td class="p-3 text-center">${r.piScore ?? '—'}</td>
+                  <td class="p-3 text-center font-bold text-blue-700 text-base">${r.finalScore}</td>
+                  <td class="p-3 text-center">
+                    <span class="font-semibold text-xs" style="color:${selColor[r.selectionStatus]}">${r.selectionStatus.toUpperCase()}</span>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ─── INTERVIEWERS ───
+    async function loadInterviewers() {
+      const list = await API.get('/api/admin/interviewers');
+      document.getElementById('interviewersList').innerHTML = list.length
+        ? list.map(iv => `
+          <div class="bg-white rounded-lg border border-gray-100 p-4 mb-2 flex justify-between items-center">
+            <div>
+              <p class="font-medium text-gray-800">${iv.name}</p>
+              <p class="text-sm text-gray-400">${iv.email}</p>
+            </div>
+            <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded-full">Interviewer</span>
+          </div>
+        `).join('')
+        : '<p class="text-gray-400 text-sm">No interviewers registered yet. Ask them to sign up with the Interviewer role.</p>';
+    }
+
+    // ─── ORG HUB ───
+    async function postAnnouncement() {
+      const title = document.getElementById('annTitle').value.trim();
+      const content = document.getElementById('annContent').value.trim();
+      if (!content) return alert('Content is required');
+      const res = await API.post('/api/admin/announcements', { title, content });
+      alert(res._id ? '✅ Announcement posted!' : res.error);
+      document.getElementById('annTitle').value = '';
+      document.getElementById('annContent').value = '';
+    }
+
+    async function createEvent() {
+      const title = document.getElementById('evTitle').value.trim();
+      const date = document.getElementById('evDate').value;
+      if (!title || !date) return alert('Title and date are required');
+      const res = await API.post('/api/admin/events', {
+        title,
+        description: document.getElementById('evDesc').value.trim(),
+        date, time: document.getElementById('evTime').value,
+        venue: document.getElementById('evVenue').value.trim()
+      });
+      alert(res._id ? '✅ Event created!' : res.error);
+    }
+
+    function showMsg(id, msg, type) {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.className = `text-sm py-2 px-3 rounded-lg ${type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // Initialize
+    showTab('org');
+  </script>
+</body>
+</html>
