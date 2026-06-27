@@ -1,6 +1,9 @@
 # 🎯 Recruit AI — AI-Powered Recruitment Platform
 
 An end-to-end AI-assisted recruitment pipeline built for campus hiring.
+**Demo video**
+watch here[https://drive.google.com/file/d/1efLJcKLrEqy5GADb2N21ax3mWXTforaZ/view?usp=sharing]
+
 
 ## Features
 
